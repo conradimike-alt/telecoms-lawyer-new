@@ -7,9 +7,9 @@ const redis = new Redis({
 });
 
 // How many people can generate AT THE SAME TIME
-// Set to 1 while Replicate credit is under $5 (Replicate only allows burst of 1)
-// Top up to $20 on replicate.com > Billing to raise this back to 5 later
 const MAX_CONCURRENT = 5;
+
+const REFERENCE_IMAGE_URL = "https://hxs9xoachdqkxjdj.public.blob.vercel-storage.com/gallery/helping-a-neighbour-jump-start-their-car-in-a-car-park-with-code-powers-1795774230741-QNx9ur6QI5hKMokutlRA1NdcGpo3JE.webp";
 
 const BLOCKED_WORDS = [
   // sexual / NSFW
@@ -74,25 +74,22 @@ export default async function handler(req, res) {
   });
 
   try {
-    // STYLE-LOCKED PROMPT MATCHED TO YOUR 6-PANEL CARTOON
-    const stylePrompt = `Vintage American comic book panel, exact same character and art style as reference, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture, caricature of SAME bald telecoms lawyer man: completely bald head, CLEAN SHAVEN FACE MANDATORY, BEARDLESS, smooth baby-face skin, completely beardless, clean shaven, thick black rectangular glasses, wearing santa claus outfit, brown superhero cape with yellow TL shield logo, aged mid 30s, young beardless superhero, expressive face, dynamic heroic action pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render, clean shaven`
+    // STYLE-LOCKED PROMPT MATCHED TO YOUR REFERENCE IMAGE
+    const stylePrompt = `Keep the exact same character from the reference image: same completely bald head, same CLEAN SHAVEN FACE, NO beard, NO moustache, NO stubble, same thick black rectangular glasses, same face, same art style, same Santa Claus outfit with brown superhero cape and yellow TL shield logo, same vintage American comic book style, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture. Ignore the car park and jump leads in the reference image, only keep the character. Now show him doing this new scene`;
 
-    // --- RETRY ON 429: Replicate throttles when credit < $5 ---
+    // --- RETRY ON 429: Replicate throttles when credit is low ---
     let prediction = null;
     let lastError = null;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
         prediction = await replicate.predictions.create({
-          model: "black-forest-labs/flux-dev",
+          model: "black-forest-labs/flux-kontext-pro",
           input: {
-            prompt: `${stylePrompt}, SCENE: Telecoms Lawyer superhero ${cleanScenario}, full body heroic action`,
-            go_fast: true,
-            guidance: 3,
-            num_outputs: 1,
+            image: REFERENCE_IMAGE_URL,
+            prompt: `${stylePrompt}, SCENE: Telecoms Lawyer superhero ${cleanScenario}, full body heroic action, dynamic heroic pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render, clean shaven`,
             aspect_ratio: "1:1",
             output_format: "webp",
             output_quality: 80,
-            num_inference_steps: 20
           }
         });
         break; // success, exit loop
