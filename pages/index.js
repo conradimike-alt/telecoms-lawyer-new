@@ -118,7 +118,7 @@ export default function Home() {
   const [isYourTurn, setIsYourTurn] = useState(false);
   useEffect(() => { setSuggestions(getRandomChallenges()); }, []);
 
-  const enerate = async () => {
+  const handleGenerate = async () => {
     if (!scenario.trim()) return;
     setLoading(true); setImageUrl(null);
   // Don't clear isYourTurn here or the yellow box flashes off
