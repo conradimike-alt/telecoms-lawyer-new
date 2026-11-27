@@ -105,8 +105,8 @@ export default async function handler(req, res) {
         lastError = err;
         const isRateLimit = err.message && err.message.includes("429");
         if (isRateLimit && attempt < 3) {
-          // Wait 10s, then 12s, then 15s before retrying
-          const waitMs = 10000 + (attempt * 2000);
+         // Wait 3s before retrying
+const waitMs = 3000;
           await new Promise(r => setTimeout(r, waitMs));
           continue;
         }
