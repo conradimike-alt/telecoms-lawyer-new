@@ -75,7 +75,7 @@ export default async function handler(req, res) {
 
   try {
     // STYLE-LOCKED PROMPT MATCHED TO YOUR 6-PANEL CARTOON
-    const stylePrompt = `Vintage American comic book panel, exact same character and art style as reference, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture, caricature of SAME bald telecoms lawyer man: completely bald head, CLEAN SHAVEN FACE MANDATORY, BEARDLESS, smooth baby-face skin, completely beardless, clean shaven, thick black rectangular glasses, wearing santa claus outfit, brown superhero cape with yellow TL shield logo, aged mid 30s, young beardless superhero, expressive face, dynamic heroic action pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render, clean shaven`
+    const stylePrompt = `Vintage American comic book panel, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture, caricature of a bald telecoms lawyer superhero, aged mid 30s, completely bald head, completely hairless smooth face, NO beard, NO moustache, NO stubble, NO facial hair of any kind, baby-smooth chin and jaw, thick black rectangular glasses, wearing a red Christmas suit with white trim, red Christmas hat, brown superhero cape with yellow TL shield logo, young beardless superhero, expressive face, dynamic heroic action pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render`
 
     // --- RETRY ON 429: Replicate throttles when credit < $5 ---
     let prediction = null;
@@ -87,7 +87,7 @@ export default async function handler(req, res) {
           input: {
             prompt: `${stylePrompt}, SCENE: Telecoms Lawyer superhero ${cleanScenario}, full body heroic action`,
             go_fast: true,
-            guidance: 3,
+            guidance: 7,
             num_outputs: 1,
             aspect_ratio: "1:1",
             output_format: "webp",
