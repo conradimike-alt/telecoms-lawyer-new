@@ -60,14 +60,9 @@ export default async function handler(req, res) {
   const active = (await redis.get('active_jobs')) || 0;
 
   if (active >= MAX_CONCURRENT) {
-    const position = await redis.rpush('queue', JSON.stringify({ 
-      scenario: cleanScenario, 
-      ip: req.headers['x-forwarded-for'] || 'unknown', 
-      createdAt: Date.now() 
-    }));
-    return res.status(202).json({
-      queued: true,
-      position: position,
+   return res.status(202).json({
+  queued: true,
+  position: 1,
       message: `You are ${position} in the queue to be a telecoms law superhero`
     });
   }
@@ -122,14 +117,9 @@ const waitMs = 3000;
     await redis.decr('active_jobs');
     // If it's still a 429 after retries, send user back to queue instead of ugly error
     if (e.message && e.message.includes("429")) {
-      const position = await redis.rpush('queue', JSON.stringify({ 
-        scenario: cleanScenario, 
-        ip: req.headers['x-forwarded-for'] || 'unknown', 
-        createdAt: Date.now() 
-      }));
-      return res.status(202).json({
-        queued: true,
-        position: position,
+     return res.status(202).json({
+  queued: true,
+  position: 1,
         message: `You are ${position} in the queue to be a telecoms law superhero`
       });
     }
