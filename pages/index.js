@@ -156,7 +156,7 @@ return await handleGenerate();
       const { id } = data;
       let done = false;
       while (!done) {
-        await new Promise(r => setTimeout(r, 2000));
+        await new Promise(r => setTimeout(r, 3000));
         const sRes = await fetch(`/api/status?id=${id}&scenario=${encodeURIComponent(scenario)}`);
         const d = await sRes.json();
         const url = d.imageUrl || d.output || (Array.isArray(d.output) ? d.output[0] : null);
