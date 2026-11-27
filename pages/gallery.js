@@ -16,8 +16,7 @@ export default function Gallery() {
         const res = await fetch('/api/list-images');
         const data = await res.json();
         let list = data.images || [];
-        // Newest first so people see the latest heroes
-        list = [...list].reverse();
+// API already sends newest first, don't reverse it
         setImages(list);
       } catch (e) {
         console.error(e);
