@@ -112,15 +112,16 @@ export default function Home() {
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState(null);
-  // --- QUEUE STATE ADDED ---
+  // --- QUEUE STATE ---
   const [isQueued, setIsQueued] = useState(false);
   const [queuePosition, setQueuePosition] = useState(0);
+  const [isYourTurn, setIsYourTurn] = useState(false);
   useEffect(() => { setSuggestions(getRandomChallenges()); }, []);
 
   const handleGenerate = async () => {
     if (!scenario.trim()) return;
     setLoading(true); setImageUrl(null);
-    setIsQueued(false); setQueuePosition(0);
+    setIsQueued(false); setQueuePosition(0); setIsYourTurn(false);
     try {
       const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario }) });
       const data = await res.json();
@@ -136,6 +137,7 @@ export default function Home() {
           const q = await qRes.json();
           if (q.ready) {
             setIsQueued(false);
+            setIsYourTurn(true);
             break; // Exit queue loop and retry generate
           } else {
             setQueuePosition(q.position);
@@ -143,6 +145,7 @@ export default function Home() {
         }
         // Now it's our turn - call generate again (recursive, but only once per queue wait)
         setIsQueued(false);
+        setIsYourTurn(true);
         setLoading(false);
         return handleGenerate();
       }
@@ -159,7 +162,7 @@ export default function Home() {
         if (d.status === "succeeded" && url) { setImageUrl(url); done = true; }
         if (d.status === "failed") throw new Error(d.error || "Failed");
       }
-    } catch (e) { alert(e.message); } finally { setLoading(false); setIsQueued(false); }
+    } catch (e) { alert(e.message); } finally { setLoading(false); setIsQueued(false); setIsYourTurn(false); }
   };
 
   return (
@@ -189,11 +192,23 @@ export default function Home() {
             </div>
             <button onClick={handleGenerate} disabled={loading || !scenario.trim()} style={{ width: "100%", marginTop: 16, background: "#ffeb00", border: "3px solid black", borderRadius: 12, padding: "12px 0", fontFamily: "'Bangers', cursive", fontSize: 22, letterSpacing: "1px", cursor: "pointer", boxShadow: "2px 2px 0px black", opacity: loading ? 0.6 : 1 }}>{loading ? (isQueued ? "IN QUEUE..." : "GENERATING YOUR HERO...") : "✨ GENERATE CARTOON NOW"}</button>
 
-            {/* --- QUEUE MESSAGE ADDED - SAME FONT AS REST OF SITE (Bangers) --- */}
+            {/* --- QUEUE MESSAGE --- */}
             {isQueued && (
               <div style={{ marginTop: 18, border: "3px solid black", borderRadius: 12, padding: "16px 12px", background: "#fffaf0", textAlign: "center", boxShadow: "3px 3px 0px 0px black" }}>
                 <p style={{ fontFamily: "'Bangers', cursive", fontSize: 28, letterSpacing: "1px", color: "#1a9de3", margin: 0, WebkitTextStroke: "0.8px black", textShadow: "2px 2px 0px black", lineHeight: 1.1 }}>
                   You are {queuePosition} in the queue to be a telecoms law superhero
+                </p>
+                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 600, fontSize: 13, margin: "10px 0 0 0", opacity: 0.7 }}>
+                  Hold tight, your hero is being drawn...
+                </p>
+              </div>
+            )}
+
+            {/* --- YOUR TURN MESSAGE - fills the gap so it doesn't look reset --- */}
+            {isYourTurn && !imageUrl && (
+              <div style={{ marginTop: 18, border: "3px solid black", borderRadius: 12, padding: "16px 12px", background: "#ffeb00", textAlign: "center", boxShadow: "3px 3px 0px 0px black" }}>
+                <p style={{ fontFamily: "'Bangers', cursive", fontSize: 28, letterSpacing: "1px", color: "#1a9de3", margin: 0, WebkitTextStroke: "0.8px black", textShadow: "2px 2px 0px black", lineHeight: 1.1 }}>
+                  YOUR TURN! DRAWING YOUR HERO...
                 </p>
                 <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 600, fontSize: 13, margin: "10px 0 0 0", opacity: 0.7 }}>
                   Hold tight, your hero is being drawn...
