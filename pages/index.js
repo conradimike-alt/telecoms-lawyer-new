@@ -121,7 +121,8 @@ export default function Home() {
   const handleGenerate = async () => {
     if (!scenario.trim()) return;
     setLoading(true); setImageUrl(null);
-    setIsQueued(false); setQueuePosition(0); setIsYourTurn(false);
+  // Don't clear isYourTurn here or the yellow box flashes off
+setIsQueued(false); setQueuePosition(0);
     try {
       const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario }) });
       const data = await res.json();
@@ -144,10 +145,10 @@ export default function Home() {
           }
         }
         // Now it's our turn - call generate again (recursive, but only once per queue wait)
-        setIsQueued(false);
-        setIsYourTurn(true);
-        setLoading(false);
-        return handleGenerate();
+    setIsQueued(false);
+setIsYourTurn(true);
+setLoading(true);
+return handleGenerate();
       }
 
       if (!res.ok) throw new Error(data.error || "Failed to start generation");
