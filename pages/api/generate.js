@@ -47,8 +47,8 @@ export default async function handler(req, res) {
 
   // BLOCK INAPPROPRIATE PROMPTS
   if (isBlocked(cleanScenario)) {
-    return res.status(400).json({ 
-      error: "That scenario isn't allowed for this event. Try something heroic like 'saving a cat from a tree' or 'stopping a runaway train'!" 
+    return res.status(400).json({
+      error: "That scenario isn't allowed for this event. Try something heroic like 'saving a cat from a tree' or 'stopping a runaway train'!"
     });
   }
 
@@ -60,10 +60,10 @@ export default async function handler(req, res) {
   const active = (await redis.get('active_jobs')) || 0;
 
   if (active >= MAX_CONCURRENT) {
-   return res.status(202).json({
-  queued: true,
-  position: 1,
-      message: `You are ${position} in the queue to be a telecoms law superhero`
+    return res.status(202).json({
+      queued: true,
+      position: 1,
+      message: `You are 1 in the queue to be a telecoms law superhero`
     });
   }
 
@@ -100,8 +100,8 @@ export default async function handler(req, res) {
         lastError = err;
         const isRateLimit = err.message && err.message.includes("429");
         if (isRateLimit && attempt < 3) {
-         // Wait 3s before retrying
-const waitMs = 3000;
+          // Wait 3s before retrying
+          const waitMs = 3000;
           await new Promise(r => setTimeout(r, waitMs));
           continue;
         }
@@ -117,10 +117,10 @@ const waitMs = 3000;
     await redis.decr('active_jobs');
     // If it's still a 429 after retries, send user back to queue instead of ugly error
     if (e.message && e.message.includes("429")) {
-     return res.status(202).json({
-  queued: true,
-  position: 1,
-        message: `You are ${position} in the queue to be a telecoms law superhero`
+      return res.status(202).json({
+        queued: true,
+        position: 1,
+        message: `You are 1 in the queue to be a telecoms law superhero`
       });
     }
     res.status(500).json({ error: e.message });
