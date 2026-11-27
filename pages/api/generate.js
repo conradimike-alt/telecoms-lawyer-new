@@ -87,7 +87,7 @@ export default async function handler(req, res) {
           input: {
             prompt: `${stylePrompt}, SCENE: Telecoms Lawyer superhero ${cleanScenario}, full body heroic action`,
             go_fast: true,
-            guidance: 7,
+            guidance: 6,
             num_outputs: 1,
             aspect_ratio: "1:1",
             output_format: "webp",
