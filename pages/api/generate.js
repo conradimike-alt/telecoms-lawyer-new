@@ -75,7 +75,7 @@ export default async function handler(req, res) {
 
   try {
     // STYLE-LOCKED PROMPT MATCHED TO YOUR 6-PANEL CARTOON
-    const stylePrompt = `Vintage American comic book panel, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture, caricature of a bald telecoms lawyer superhero, aged mid 30s, completely bald head, completely hairless smooth face, NO beard, NO moustache, NO stubble, NO facial hair of any kind, baby-smooth chin and jaw, thick black rectangular glasses, wearing a red Christmas suit with white trim, red Christmas hat, brown superhero cape with yellow TL shield logo, young beardless superhero, expressive face, dynamic heroic action pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render`
+    const stylePrompt = `Vintage American comic book panel, thick bold black ink outlines, flat vibrant cel-shaded colors, Ben-Day dot halftone texture, caricature of a bald telecoms lawyer superhero, aged mid 40s, completely bald head, completely hairless smooth face, NO beard, NO moustache, NO stubble, NO facial hair of any kind, baby-smooth chin and jaw, thick black rectangular glasses, wearing a red Christmas suit with white trim, red Christmas hat, brown superhero cape with yellow TL shield logo, young beardless superhero, expressive face, dynamic heroic action pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render`
 
     // --- RETRY ON 429: Replicate throttles when credit < $5 ---
     let prediction = null;
