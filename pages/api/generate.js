@@ -88,8 +88,8 @@ export default async function handler(req, res) {
             image: REFERENCE_IMAGE_URL,
             prompt: `${stylePrompt}, SCENE: Telecoms Lawyer superhero ${cleanScenario}, full body heroic action, dynamic heroic pose, detailed comic background, dramatic action scene, comic book illustration, hand-drawn, no photorealism, no 3d render, clean shaven`,
             aspect_ratio: "1:1",
-            output_format: "webp",
-            output_quality: 80,
+            output_format: "jpg",
+    
           }
         });
         break; // success, exit loop
