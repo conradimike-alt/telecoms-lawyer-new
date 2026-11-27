@@ -1,4 +1,13 @@
 import Replicate from "replicate";
+import { Redis } from "@upstash/redis";
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+});
+
+// How many people can generate AT THE SAME TIME
+const MAX_CONCURRENT = 5;
 
 const BLOCKED_WORDS = [
   // sexual / NSFW
@@ -45,6 +54,24 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "REPLICATE_API_TOKEN is missing in Vercel" });
   }
 
+  // --- QUEUE CHECK ADDED HERE - AFTER blocked check, BEFORE Replicate ---
+  const active = (await redis.get('active_jobs')) || 0;
+
+  if (active >= MAX_CONCURRENT) {
+    const position = await redis.rpush('queue', JSON.stringify({ 
+      scenario: cleanScenario, 
+      ip: req.headers['x-forwarded-for'] || 'unknown', 
+      createdAt: Date.now() 
+    }));
+    return res.status(202).json({
+      queued: true,
+      position: position,
+      message: `You are ${position} in the queue to be a telecoms law superhero`
+    });
+  }
+
+  await redis.incr('active_jobs');
+
   const replicate = new Replicate({
     auth: process.env.REPLICATE_API_TOKEN,
   });
@@ -69,6 +96,8 @@ export default async function handler(req, res) {
 
     res.status(201).json({ id: prediction.id });
   } catch (e) {
+    // If Replicate fails, free the slot so queue doesn't get stuck
+    await redis.decr('active_jobs');
     res.status(500).json({ error: e.message });
   }
 }
