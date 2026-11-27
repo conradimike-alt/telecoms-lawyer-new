@@ -1,5 +1,21 @@
 import Replicate from "replicate";
 import { put } from "@vercel/blob";
+import { Redis } from "@upstash/redis";
+
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
+});
+
+// Free a slot only once per prediction id - so polling doesn't free it 10 times
+async function freeSlotOnce(id) {
+  const wasAlreadyFreed = await redis.sadd('freed_ids', id);
+  // sadd returns 1 if it was new, 0 if already there
+  if (wasAlreadyFreed === 1) {
+    await redis.decr('active_jobs');
+    await redis.lpop('queue');
+  }
+}
 
 export default async function handler(req, res) {
   const { id, scenario } = req.query;
@@ -19,6 +35,12 @@ export default async function handler(req, res) {
   try {
     const prediction = await replicate.predictions.get(id);
 
+    // --- QUEUE: Free slot when finished (failed / canceled) ---
+    if (prediction.status === "failed" || prediction.status === "canceled") {
+      await freeSlotOnce(id);
+      return res.status(200).json(prediction);
+    }
+
     if (prediction.status === "succeeded") {
       let outputUrl = prediction.output?.[0] || prediction.output;
       
@@ -28,6 +50,7 @@ export default async function handler(req, res) {
 
       // If it's already our permanent blob URL, return as-is
       if (outputUrl.includes("blob.vercel-storage.com") || outputUrl.includes("public.blob.vercel-storage")) {
+        await freeSlotOnce(id);
         return res.status(200).json({
           ...prediction,
           output: outputUrl,
@@ -63,6 +86,9 @@ export default async function handler(req, res) {
         access: "public",
         contentType: "application/json",
       });
+
+      // --- QUEUE: Free slot now that this image is done ---
+      await freeSlotOnce(id);
 
       // Return permanent URL + prompt
       return res.status(200).json({
