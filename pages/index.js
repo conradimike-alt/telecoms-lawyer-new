@@ -112,14 +112,44 @@ export default function Home() {
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState(null);
+  // --- QUEUE STATE ADDED ---
+  const [isQueued, setIsQueued] = useState(false);
+  const [queuePosition, setQueuePosition] = useState(0);
   useEffect(() => { setSuggestions(getRandomChallenges()); }, []);
 
   const handleGenerate = async () => {
     if (!scenario.trim()) return;
     setLoading(true); setImageUrl(null);
+    setIsQueued(false); setQueuePosition(0);
     try {
       const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario }) });
-      const { id } = await res.json();
+      const data = await res.json();
+
+      // --- QUEUE: If server says queued, poll queue-status until ready ---
+      if (res.status === 202 && data.queued) {
+        setIsQueued(true);
+        setQueuePosition(data.position);
+        // Poll every 3 seconds
+        while (true) {
+          await new Promise(r => setTimeout(r, 3000));
+          const qRes = await fetch(`/api/queue-status`);
+          const q = await qRes.json();
+          if (q.ready) {
+            setIsQueued(false);
+            break; // Exit queue loop and retry generate
+          } else {
+            setQueuePosition(q.position);
+          }
+        }
+        // Now it's our turn - call generate again (recursive, but only once per queue wait)
+        setIsQueued(false);
+        setLoading(false);
+        return handleGenerate();
+      }
+
+      if (!res.ok) throw new Error(data.error || "Failed to start generation");
+
+      const { id } = data;
       let done = false;
       while (!done) {
         await new Promise(r => setTimeout(r, 2000));
@@ -129,7 +159,7 @@ export default function Home() {
         if (d.status === "succeeded" && url) { setImageUrl(url); done = true; }
         if (d.status === "failed") throw new Error(d.error || "Failed");
       }
-    } catch (e) { alert(e.message); } finally { setLoading(false); }
+    } catch (e) { alert(e.message); } finally { setLoading(false); setIsQueued(false); }
   };
 
   return (
@@ -157,7 +187,20 @@ export default function Home() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
               {suggestions.map((s) => (<button key={s} onClick={() => setScenario(s)} style={{ background: "#d6eaff", border: "2.5px solid black", borderRadius: 999, padding: "7px 14px", fontSize: 12, fontFamily: "'Fredoka', sans-serif", fontWeight: 800, textTransform: "uppercase", cursor: "pointer" }}>{s}</button>))}
             </div>
-            <button onClick={handleGenerate} disabled={loading || !scenario.trim()} style={{ width: "100%", marginTop: 16, background: "#ffeb00", border: "3px solid black", borderRadius: 12, padding: "12px 0", fontFamily: "'Bangers', cursive", fontSize: 22, letterSpacing: "1px", cursor: "pointer", boxShadow: "2px 2px 0px black", opacity: loading ? 0.6 : 1 }}>{loading ? "GENERATING YOUR HERO..." : "✨ GENERATE CARTOON NOW"}</button>
+            <button onClick={handleGenerate} disabled={loading || !scenario.trim()} style={{ width: "100%", marginTop: 16, background: "#ffeb00", border: "3px solid black", borderRadius: 12, padding: "12px 0", fontFamily: "'Bangers', cursive", fontSize: 22, letterSpacing: "1px", cursor: "pointer", boxShadow: "2px 2px 0px black", opacity: loading ? 0.6 : 1 }}>{loading ? (isQueued ? "IN QUEUE..." : "GENERATING YOUR HERO...") : "✨ GENERATE CARTOON NOW"}</button>
+
+            {/* --- QUEUE MESSAGE ADDED - SAME FONT AS REST OF SITE (Bangers) --- */}
+            {isQueued && (
+              <div style={{ marginTop: 18, border: "3px solid black", borderRadius: 12, padding: "16px 12px", background: "#fffaf0", textAlign: "center", boxShadow: "3px 3px 0px 0px black" }}>
+                <p style={{ fontFamily: "'Bangers', cursive", fontSize: 28, letterSpacing: "1px", color: "#1a9de3", margin: 0, WebkitTextStroke: "0.8px black", textShadow: "2px 2px 0px black", lineHeight: 1.1 }}>
+                  You are {queuePosition} in the queue to be a telecoms law superhero
+                </p>
+                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 600, fontSize: 13, margin: "10px 0 0 0", opacity: 0.7 }}>
+                  Hold tight, your hero is being drawn...
+                </p>
+              </div>
+            )}
+
           </div>
 
           <div style={{ width: 200, flexShrink: 0, display: "flex", alignSelf: "stretch" }} className="side-hero">
