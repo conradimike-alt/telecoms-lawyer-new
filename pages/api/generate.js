@@ -9,7 +9,7 @@ const redis = new Redis({
 // How many people can generate AT THE SAME TIME
 // Set to 1 while Replicate credit is under $5 (Replicate only allows burst of 1)
 // Top up to $20 on replicate.com > Billing to raise this back to 5 later
-const MAX_CONCURRENT = 1;
+const MAX_CONCURRENT = 5;
 
 const BLOCKED_WORDS = [
   // sexual / NSFW
